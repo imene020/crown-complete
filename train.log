@@ -5,3 +5,59 @@ parameters 717,059, fine output 2048
   epoch   2  train 0.018951  val 0.005846  120s  *
   epoch   3  train 0.016574  val 0.005389  133s  *
   epoch   4  train 0.015117  val 0.004678  102s  *
+  epoch   5  train 0.014231  val 0.004588  502s  *
+  epoch   6  train 0.013391  val 0.004115  453s  *
+  epoch   7  train 0.012652  val 0.004088  500s  *
+  epoch   8  train 0.011932  val 0.004037  187s  *
+  epoch   9  train 0.011649  val 0.004348  119s
+  epoch  10  train 0.011174  val 0.003888  118s  *
+  epoch  11  train 0.010846  val 0.004113  113s
+  epoch  12  train 0.010643  val 0.003923  129s
+  epoch  13  train 0.010249  val 0.003692  136s  *
+  epoch  14  train 0.009984  val 0.003863  127s
+  epoch  15  train 0.009782  val 0.004313  115s
+  epoch  16  train 0.009566  val 0.004066  124s
+  epoch  17  train 0.009391  val 0.003809  122s
+  epoch  18  train 0.009146  val 0.003761  134s
+  epoch  19  train 0.009050  val 0.003810  124s
+  epoch  20  train 0.008663  val 0.003768  103s
+  epoch  21  train 0.008342  val 0.003915  120s
+  epoch  22  train 0.008185  val 0.003771  134s
+  epoch  23  train 0.007915  val 0.003564  121s  *
+  epoch  24  train 0.007840  val 0.004038  119s
+  epoch  25  train 0.007830  val 0.003680  122s
+  epoch  26  train 0.007555  val 0.003813  121s
+  epoch  27  train 0.007371  val 0.003770  115s
+  epoch  28  train 0.007240  val 0.003658  131s
+  epoch  29  train 0.007162  val 0.003840  121s
+  epoch  30  train 0.007011  val 0.003641  131s
+  epoch  31  train 0.006837  val 0.003662  119s
+  epoch  32  train 0.006742  val 0.003639  112s
+  epoch  33  train 0.006664  val 0.003694  104s
+  epoch  34  train 0.006526  val 0.003617  97s
+  epoch  35  train 0.006460  val 0.003592  110s
+  epoch  36  train 0.006381  val 0.003621  118s
+  epoch  37  train 0.006265  val 0.003630  111s
+  epoch  38  train 0.006227  val 0.003555  119s  *
+  epoch  39  train 0.006114  val 0.003589  120s
+  epoch  40  train 0.006038  val 0.003664  112s
+  epoch  41  train 0.005980  val 0.003586  119s
+  epoch  42  train 0.005927  val 0.003606  124s
+  epoch  43  train 0.005878  val 0.003591  135s
+  epoch  44  train 0.005804  val 0.003608  98s
+  epoch  45  train 0.005765  val 0.003615  98s
+  epoch  46  train 0.005731  val 0.003638  93s
+  epoch  47  train 0.005691  val 0.003626  89s
+  epoch  48  train 0.005663  val 0.003633  94s
+  epoch  49  train 0.005627  val 0.003675  92s
+  epoch  50  train 0.005604  val 0.003633  101s
+  epoch  51  train 0.005571  val 0.003640  105s
+  epoch  52  train 0.005543  val 0.003625  95s
+  epoch  53  train 0.005526  val 0.003620  95s
+  epoch  54  train 0.005516  val 0.003617  91s
+  epoch  55  train 0.005505  val 0.003615  94s
+  epoch  56  train 0.005497  val 0.003603  93s
+  epoch  57  train 0.005496  val 0.003640  103s
+  epoch  58  train 0.005479  val 0.003614  103s
+  epoch  59  train 0.005485  val 0.003620  95s
+best val 0.003555 at epoch 38, 132.3 min

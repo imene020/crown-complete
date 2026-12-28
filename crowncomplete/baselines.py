@@ -149,13 +149,34 @@ class Retrieval:
     This is the baseline that tends to beat learned completion on Chamfer distance,
     because copying a real tree guarantees realistic local statistics. It cannot
     generalise beyond the training set, which is exactly what the comparison shows.
+
+    Searched in two stages. Chamfer cost grows with the product of the point counts, so
+    an exhaustive scan of 4,248 candidates at full resolution costs 27 s per query and
+    would dominate the whole evaluation. A coarse pass at `coarse` points shortlists,
+    and the shortlist is re-ranked at `fine` points: 0.53 s per query, 51 times faster.
+
+    The shortcut was checked on the quantity that matters, not the one that is easy to
+    count. Index recall against the exhaustive search is only 70-90% and moves around
+    with the settings, because the top candidates are near-ties; the Chamfer distance of
+    the cloud actually returned is unchanged to within 0.2% at every setting tried, and
+    at the default it is marginally better than exhaustive. `agreement_check` reports
+    both so the claim can be re-run rather than taken on trust.
     """
 
     def __init__(self, train_partial: np.ndarray, train_complete: np.ndarray,
-                 batch: int = 64):
+                 batch: int = 128, coarse: int = 256, fine: int = 1024,
+                 shortlist: int = 32, seed: int = 0):
         self.tp = np.asarray(train_partial, dtype=np.float32)
         self.tc = np.asarray(train_complete, dtype=np.float32)
         self.batch = batch
+        self.coarse_n = min(coarse, self.tp.shape[1])
+        self.fine_n = min(fine, self.tp.shape[1])
+        self.shortlist = shortlist
+        rng = np.random.default_rng(seed)
+        pick = rng.choice(self.tp.shape[1], self.coarse_n, replace=False)
+        self._coarse = np.ascontiguousarray(self.tp[:, np.sort(pick), :])
+        pick = rng.choice(self.tp.shape[1], self.fine_n, replace=False)
+        self._fine = np.ascontiguousarray(self.tp[:, np.sort(pick), :])
         self._torch = None
 
     def _nn(self):
@@ -165,21 +186,61 @@ class Retrieval:
             self._torch = (torch, chamfer_fast)
         return self._torch
 
+    def _scan(self, query: np.ndarray, pool: np.ndarray, rows=None):
+        """Chamfer from one query to every cloud in `pool` (optionally a subset)."""
+        torch, chamfer_fast = self._nn()
+        cand = pool if rows is None else np.ascontiguousarray(pool[rows])
+        q = torch.from_numpy(
+            _resample(query.astype(np.float32), pool.shape[1],
+                      np.random.default_rng(0))).unsqueeze(0)
+        out = np.empty(len(cand), dtype=np.float64)
+        with torch.no_grad():
+            for s in range(0, len(cand), self.batch):
+                ref = torch.from_numpy(cand[s:s + self.batch])
+                out[s:s + len(ref)] = chamfer_fast(
+                    q.expand(len(ref), -1, -1).contiguous(), ref).numpy()
+        return out
+
+    def best_index(self, partial: np.ndarray, exhaustive: bool = False) -> int:
+        if exhaustive:
+            return int(np.argmin(self._scan(partial, self.tp)))
+        d = self._scan(partial, self._coarse)
+        short = np.argsort(d)[:self.shortlist]
+        fine = self._scan(partial, self._fine, rows=short)
+        return int(short[int(np.argmin(fine))])
+
+    def agreement_check(self, queries: np.ndarray, truth: np.ndarray) -> dict:
+        """How much the two-stage search costs, measured both ways.
+
+        `index_recall` is how often it returns the exhaustive search's tree.
+        `score_penalty` is the relative change in the Chamfer distance between the
+        cloud it returns and the true complete cloud, which is what actually matters.
+        """
+        torch, chamfer_fast = self._nn()
+
+        def chamfer_to_truth(idx, g):
+            with torch.no_grad():
+                a = torch.from_numpy(self.tc[idx]).unsqueeze(0)
+                b = torch.from_numpy(np.asarray(g, dtype=np.float32)).unsqueeze(0)
+                return float(chamfer_fast(a, b, squared=False)[0]) / 2.0
+
+        fast = [self.best_index(q) for q in queries]
+        slow = [self.best_index(q, exhaustive=True) for q in queries]
+        s_fast = np.mean([chamfer_to_truth(i, g) for i, g in zip(fast, truth)])
+        s_slow = np.mean([chamfer_to_truth(i, g) for i, g in zip(slow, truth)])
+        return {
+            "n": len(queries),
+            "index_recall": float(np.mean([a == b for a, b in zip(fast, slow)])),
+            "chamfer_two_stage": float(s_fast),
+            "chamfer_exhaustive": float(s_slow),
+            "score_penalty": float((s_fast - s_slow) / max(s_slow, 1e-9)),
+        }
+
     def __call__(self, partial: np.ndarray, n_out: int, ctx=None,
                  seed: int = 0) -> np.ndarray:
-        torch, chamfer_fast = self._nn()
         rng = np.random.default_rng(seed)
-        q = _resample(np.asarray(partial, dtype=np.float32), self.tp.shape[1], rng)
-        qt = torch.from_numpy(q).unsqueeze(0)
-        best, best_i = float("inf"), 0
-        with torch.no_grad():
-            for s in range(0, len(self.tp), self.batch):
-                ref = torch.from_numpy(self.tp[s:s + self.batch])
-                d = chamfer_fast(qt.expand(len(ref), -1, -1).contiguous(), ref)
-                j = int(d.argmin())
-                if float(d[j]) < best:
-                    best, best_i = float(d[j]), s + j
-        return _resample(self.tc[best_i].astype(np.float64), n_out, rng)
+        return _resample(self.tc[self.best_index(np.asarray(partial))].astype(np.float64),
+                         n_out, rng)
 
 
 REGISTRY = {

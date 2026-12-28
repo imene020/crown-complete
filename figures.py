@@ -179,7 +179,8 @@ def fig_ranking(summary, out, structural="crown_volume_hull"):
         ax.tick_params(length=0)
         ax.set_facecolor("white")
     axes[0].set_ylabel("better  →  worse", fontsize=9, color=INK2)
-    fig.suptitle("The two criteria do not agree about which completion is better",
+    fig.suptitle("Both criteria put doing nothing first; they disagree about the order "
+                 "below it, most in the sparsest survey",
                  fontsize=12, color=INK, y=1.00)
     fig.tight_layout()
     fig.savefig(out, dpi=170, bbox_inches="tight", facecolor="white")
@@ -279,6 +280,7 @@ def fig_sensitivity(path, out, structural="crown_volume_hull"):
     fig, axes = plt.subplots(1, len(regimes), figsize=(5.2 * len(regimes), 4.4),
                              squeeze=False)
     for ax, reg in zip(axes[0], regimes):
+        ends = []
         for j, ex in enumerate(exts):
             sel = sorted([r for r in res if r["regime"] == reg
                           and r["extinction"] == ex], key=lambda r: r["res_mult"])
@@ -289,9 +291,17 @@ def fig_sensitivity(path, out, structural="crown_volume_hull"):
             c = ORDINAL[min(j, len(ORDINAL) - 1)]
             ax.plot(x, y, color=c, linewidth=2.0, marker="o", markersize=8,
                     markeredgecolor="white", markeredgewidth=1.6, zorder=3)
-            ax.annotate(f"ext {ex:g}", (x[-1], y[-1]), xytext=(7, 0),
-                        textcoords="offset points", fontsize=8, color=INK,
-                        va="center")
+            ends.append([x[-1], y[-1], f"ext {ex:g}", c])
+        # push end labels apart so they do not overprint each other
+        ends.sort(key=lambda e: e[1])
+        min_gap = 0.085
+        for k in range(1, len(ends)):
+            if ends[k][1] - ends[k - 1][1] < min_gap:
+                ends[k][1] = ends[k - 1][1] + min_gap
+        for x_end, y_lab, label, c in ends:
+            ax.annotate(label, (x_end, y_lab), xytext=(9, 0),
+                        textcoords="offset points", fontsize=8, color=c,
+                        va="center", fontweight="demi")
         ax.axhline(0, color=INK, linewidth=1.2, zorder=4)
         ax.axhline(1, color=GRID, linewidth=1.0, linestyle=(0, (4, 3)), zorder=2)
         ax.set_xscale("log", base=2)
@@ -304,7 +314,8 @@ def fig_sensitivity(path, out, structural="crown_volume_hull"):
         ax.set_title(REGIME_LABEL.get(reg, reg).replace("\n", " "), fontsize=10,
                      color=INK2, pad=8)
         style(ax)
-    fig.suptitle("Does the disagreement survive the sensor settings I had to choose?",
+    fig.suptitle("The two criteria agree less the less of the tree you recorded, "
+                 "at every sensor setting swept",
                  fontsize=12, color=INK, y=1.01)
     fig.tight_layout()
     fig.savefig(out, dpi=170, bbox_inches="tight", facecolor="white")

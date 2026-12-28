@@ -14,10 +14,22 @@ the partial cloud a survey can afford, how wrong are the numbers you report, and
 completing the cloud first make them right?
 
 The completion literature answers a narrower question. It scores methods on Chamfer
-distance, the mean distance from each predicted point to the nearest real one. **This
-repository shows that Chamfer distance and structural accuracy rank completion methods
-differently**, so a method chosen on the usual metric is not the method that gets crown
-volume right.
+distance, the mean distance from each predicted point to the nearest real one.
+
+Measured properly, on real trees, the answers are:
+
+- **At the density of France's national LiDAR coverage, crown volume comes out 31% low
+  and voxel volume 76% low.** At any denser acquisition, including a single ground
+  scanner, occlusion costs under 2%.
+- **No completion method tested gets any of it back.** Seven methods including a
+  trained network: one ties with doing nothing, six are significantly worse.
+- **Chamfer distance cannot reward a correct completion, only penalise an incorrect
+  one**, because the method that adds no points can never be beaten on it. As a
+  selection criterion it drives you toward conservatism, and it tracks structural
+  accuracy worst exactly where occlusion is worst.
+
+That last point is the useful one, and it is a negative result about the field's
+default metric rather than a new method.
 
 ---
 
@@ -197,7 +209,120 @@ comparisons are paired.
 
 ## Results
 
-*Filled in when the experiment finishes; see `results/summary.json` for the full table.*
+1,798 test samples, 180 trees, five acquisition regimes, seven methods, every method
+scored on the same samples so all comparisons are paired. Full tables in
+`results/summary.json`.
+
+### The whole cost of occlusion sits in one regime
+
+![What occlusion costs](results/bias.png)
+
+Signed error in the recorded cloud, before any completion:
+
+| regime | height | crown area | crown volume (hull) | crown volume (voxel) |
+|---|---|---|---|---|
+| airborne, 10 pts/m² | −2.5% | **−22.6%** | **−31.2%** | **−75.5%** |
+| airborne, 200 pts/m² | −1.3% | −0.8% | −1.5% | −2.5% |
+| ground, 1 station | +0.6% | −0.3% | −0.4% | −1.8% |
+| ground, 2 stations | 0.0% | 0.0% | +0.7% | −0.1% |
+| ground, 4 stations | +0.2% | 0.0% | −0.5% | 0.0% |
+
+**One ground station is as good as four**, and a dense airborne survey is as good as
+either, for hull-based structure on leaf-off trees. Everything that goes wrong goes
+wrong at 10 points per square metre, which is the density of the IGN LiDAR HD national
+coverage: about 1% of a tree's points, the crown top only, the trunk essentially absent.
+
+This is a statement about leaf-off branch structure and about metrics built on extreme
+points. A convex hull is fixed by its extremes, and thinning a cloud keeps them. In a
+leaf-on canopy, and for metrics that depend on interior density rather than the
+outline, the picture will be worse.
+
+### Completion does not get it back
+
+Paired difference in absolute crown-volume error against doing nothing, 95% bootstrap
+confidence interval, airborne at 10 pts/m²:
+
+| method | mean difference | 95% CI | win rate | verdict |
+|---|---|---|---|---|
+| `hull_fill` | +0.001 | [−0.019, +0.020] | 50% | **indistinguishable** |
+| `network` | +0.043 | [+0.012, +0.076] | 45% | worse |
+| `retrieval` | +0.076 | [+0.037, +0.122] | 41% | worse |
+| `voxel_close` | +0.132 | [+0.117, +0.149] | 9% | worse |
+| `mirror` | +0.880 | [+0.732, +1.034] | 27% | worse |
+| `rotational` | +3.706 | [+3.193, +4.262] | 8% | worse |
+
+**No method improves crown volume over doing nothing, in any of the five regimes.** In
+the sparsest one a single baseline ties; everywhere else every method is significantly
+worse. Filling occluded space adds points that are not there, and on these metrics that
+costs more than the occlusion did.
+
+### What the metric does and does not tell you
+
+![Rank agreement](results/ranking.png)
+
+`identity` has the lowest Chamfer distance in all five regimes, and that is structural
+rather than lucky: it returns only real points, so no method that adds anything can
+beat it. **Chamfer distance cannot reward a correct completion, only penalise an
+incorrect one.** Used as a selection criterion it drives you toward conservatism.
+
+Both criteria nevertheless put doing nothing first everywhere, so the honest claim is
+about the order below the top, and about how much the two criteria track each other:
+
+| regime | Kendall tau, Chamfer vs crown volume |
+|---|---|
+| airborne, 10 pts/m² | **+0.62** |
+| airborne 200 pts/m², and all ground regimes | +0.90 |
+
+Rank correlation with height error is **negative** (−0.24) in every regime, because
+`mirror` and `rotational` preserve the z coordinate exactly and so recover height
+perfectly while destroying volume. A single scalar metric hides that completely.
+
+### The sweep
+
+![Sensitivity](results/sensitivity.png)
+
+Two parameters of the sensor model are not identified by the data, so both were swept
+over 16 settings, with the network trained once at the default and evaluated everywhere
+— which is also the operational question, since a model is trained on one survey and
+applied to the next.
+
+The gap is stable. Median Kendall tau is **+0.52** in the sparse airborne regime against
+**+0.81** on the ground, across the whole grid. The conclusion is a property of how much
+of the tree was recorded, not of the settings chosen.
+
+### The network does not work, and why
+
+![Training](results/training.png)
+
+Best validation Chamfer 0.003555 at epoch 38 of 60, 132 minutes on two CPU cores.
+
+Its test Chamfer distance is **0.282 m in the airborne 10 pts/m² regime and 0.283 m in
+the four-station ground regime** — unchanged between a 1%-complete input and a
+92%-complete one. A completion network whose output does not move when its input gains
+ninety points in a hundred is not completing anything: it has collapsed toward an
+average crown, the known failure of a folding decoder given too little data and too
+little capacity. It is beaten by doing nothing on every metric.
+
+This is reported rather than dropped because it is the honest outcome of the budget:
+717k parameters, 4,248 training samples, no GPU. The infrastructure around it — the
+sensor model, the baselines, the paired evaluation, the C kernel — is what the result
+rests on, and the result stands whether or not the network works.
+
+### The point budget matters more than it looks
+
+Resampling the reference to the 2,048-point budget a completion returns costs, by
+itself, −7% to −9% of hull volume and **−39% of voxel volume**. Voxel occupancy is not
+usable as an absolute measure at this budget, only as a comparison between clouds of
+equal size. Reported as `budget_bias`; it is why the reference is matched to the budget
+rather than taken from the full 32,768-point cloud.
+
+### What I would do next
+
+- Leaf-on data, where occlusion is heavier and interior density actually varies.
+- Metrics that do not depend on extreme points, since hulls are nearly immune to
+  thinning and that is doing much of the work here.
+- A model with the capacity to use its input, which on this hardware means a smaller
+  problem rather than a bigger network.
 
 ---
 

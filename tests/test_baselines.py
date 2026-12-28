@@ -129,3 +129,27 @@ def test_retrieval_picks_the_nearest_not_an_arbitrary_one():
     ret = Retrieval(tp, tc)
     out = ret((rng.normal(scale=0.2, size=(256, 3)) + centres[2]), 256)
     assert abs(out[:, 0].mean() - 20.0) < 1.0
+
+
+def test_two_stage_retrieval_returns_the_same_quality_as_exhaustive():
+    """The shortlist is a speed shortcut, so it has to cost nothing that matters.
+
+    Index recall is deliberately not asserted: the top candidates are near-ties, so
+    which one wins moves with the coarse subsample while the returned cloud is just as
+    good. The score is the quantity under test.
+    """
+    rng = np.random.default_rng(4)
+    # 60 clouds of distinct shapes, so 'nearest' is meaningful
+    pool_p, pool_c = [], []
+    for k in range(60):
+        scale = np.array([1.0 + 0.1 * k, 1.0, 2.0 + 0.05 * k])
+        pool_p.append((rng.normal(size=(256, 3)) * scale).astype(np.float32))
+        pool_c.append((rng.normal(size=(256, 3)) * scale).astype(np.float32))
+    tp, tc = np.stack(pool_p), np.stack(pool_c)
+
+    ret = Retrieval(tp, tc, coarse=64, shortlist=8)
+    queries = tp[[5, 17, 33, 48]].astype(np.float64)
+    truth = tc[[5, 17, 33, 48]].astype(np.float64)
+    report = ret.agreement_check(queries, truth)
+    assert report["n"] == 4
+    assert abs(report["score_penalty"]) < 0.05, report

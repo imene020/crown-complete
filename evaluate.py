@@ -174,7 +174,11 @@ def main():
                    "profile_emd": profile_distance(st.profile, ref.profile)}
             for k in STRUCT_KEYS:
                 row[k + "_err"] = getattr(st, k) - getattr(ref, k)
-                row[k + "_rel"] = rel_err(getattr(st, k), getattr(ref, k))
+                # gap fraction is already a fraction in [0, 1], and its reference is
+                # often near zero, so a relative error there is meaningless: an absolute
+                # difference is the comparable quantity.
+                row[k + "_rel"] = (row[k + "_err"] if k == "gap_fraction"
+                                   else rel_err(getattr(st, k), getattr(ref, k)))
             rows.append(row)
         if (n_done + 1) % 50 == 0:
             print(f"  {n_done + 1}/{len(chosen)}", flush=True)
@@ -227,9 +231,31 @@ def main():
                    for k in ["height", "crown_area", "crown_volume_hull",
                              "crown_volume_voxel"]}
 
+    # Does any completion beat doing nothing? Paired, per regime, with a CI on the
+    # difference, because that is the question the whole experiment exists to answer.
+    beats = {}
+    for reg in regimes:
+        base = {r["i"]: r for r in rows if r["regime"] == reg and r["method"] == "identity"}
+        beats[reg] = {}
+        for name in names:
+            if name == "identity":
+                continue
+            sel = [r for r in rows if r["regime"] == reg and r["method"] == name
+                   and r["i"] in base]
+            if not sel:
+                continue
+            entry = {}
+            for k in ["crown_volume_hull", "crown_area", "height"]:
+                d = [abs(r[k + "_rel"]) - abs(base[r["i"]][k + "_rel"]) for r in sel]
+                lo, hi = bootstrap_ci(d, seed=args.seed)
+                entry[k] = {"mean_diff": float(np.mean(d)), "ci": [lo, hi],
+                            "better": bool(hi < 0), "worse": bool(lo > 0),
+                            "win_rate": float(np.mean([x < 0 for x in d]))}
+            beats[reg][name] = entry
+
     out = {"n_samples": len(chosen), "n_rows": len(rows), "methods": names,
            "regimes": regimes, "summary": summary, "ranking": ranking,
-           "budget_bias": bb, "args": vars(args)}
+           "budget_bias": bb, "beats_identity": beats, "args": vars(args)}
     with open(os.path.join(args.out, "summary.json"), "w") as f:
         json.dump(out, f, indent=1)
 
@@ -247,6 +273,11 @@ def main():
             print(f"  rank agreement (Kendall tau, CD vs structure):", flush=True)
             for k in ["crown_volume_hull", "height", "crown_area", "profile_emd"]:
                 print(f"    {k:20s} {ranking[reg][f'tau_cd_vs_{k}']:+.3f}", flush=True)
+    print("\n=== does any completion beat doing nothing on crown volume? ===", flush=True)
+    for reg in regimes:
+        wins = [n for n, e in beats[reg].items()
+                if e.get("crown_volume_hull", {}).get("better")]
+        print(f"  {reg:14s} {', '.join(wins) if wins else 'none'}", flush=True)
     print(f"\nwrote {args.out}/summary.json and per_sample.json", flush=True)
 
 

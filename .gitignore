@@ -5,3 +5,8 @@ results/model/
 __pycache__/
 *.pyc
 fetch.log
+eval.log
+prepare.log
+sens.log
+train.log
+fetch_big.log
