@@ -1,0 +1,7 @@
+data/
+results/*.json
+results/model/
+*.so
+__pycache__/
+*.pyc
+fetch.log

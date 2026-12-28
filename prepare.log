@@ -1,0 +1,55 @@
+  [train] 50/425 trees
+  [train] 100/425 trees
+  [train] 150/425 trees
+  [train] 200/425 trees
+  [train] 250/425 trees
+  [train] 300/425 trees
+  [train] 350/425 trees
+  [train] 400/425 trees
+[train] 4248 samples from 425 trees, 38 flagged sparse -> data/prepared/train.npz
+  [val] 50/180 trees
+  [val] 100/180 trees
+  [val] 150/180 trees
+[val] 1792 samples from 180 trees, 16 flagged sparse -> data/prepared/val.npz
+  [test] 50/180 trees
+  [test] 100/180 trees
+  [test] 150/180 trees
+[test] 1798 samples from 180 trees, 16 flagged sparse -> data/prepared/test.npz
+{
+ "train": {
+  "samples": 4248,
+  "trees": 425,
+  "by_regime": {
+   "als_hd": 850,
+   "als_national": 848,
+   "tls1": 850,
+   "tls2": 850,
+   "tls4": 850
+  },
+  "sparse": 38
+ },
+ "val": {
+  "samples": 1792,
+  "trees": 180,
+  "by_regime": {
+   "als_hd": 360,
+   "als_national": 352,
+   "tls1": 360,
+   "tls2": 360,
+   "tls4": 360
+  },
+  "sparse": 16
+ },
+ "test": {
+  "samples": 1798,
+  "trees": 180,
+  "by_regime": {
+   "als_hd": 360,
+   "als_national": 358,
+   "tls1": 360,
+   "tls2": 360,
+   "tls4": 360
+  },
+  "sparse": 16
+ }
+}

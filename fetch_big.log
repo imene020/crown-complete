@@ -1,0 +1,12 @@
+[test] 181 available, 0 over 250.0 MB, 181 selected
+  -- wytham_winter_2053b: only 1255 points, skipped
+[val] 200 available, 0 over 250.0 MB, 145 selected
+  val 25/145
+  val 75/145
+[train] 476 available, 0 over 250.0 MB, 340 selected
+  train 75/340
+  train 125/340
+  train 200/340
+  train 250/340
+  train 325/340
+saved: {'test': 2, 'val': 60, 'train': 125} -> data/wytham

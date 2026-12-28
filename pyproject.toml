@@ -1,0 +1,10 @@
+[project]
+name = "crowncomplete"
+version = "0.1.0"
+description = "Completion of occluded tree crowns in LiDAR point clouds, scored on structural recovery rather than Chamfer distance"
+requires-python = ">=3.10"
+dependencies = ["numpy", "scipy", "torch", "matplotlib", "remotezip", "zipfile-deflate64"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

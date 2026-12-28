@@ -1,0 +1,7 @@
+train 4248 samples, val 1792 samples
+parameters 717,059, fine output 2048
+  epoch   0  train 0.045020  val 0.011911  102s  *
+  epoch   1  train 0.023468  val 0.007377  99s  *
+  epoch   2  train 0.018951  val 0.005846  120s  *
+  epoch   3  train 0.016574  val 0.005389  133s  *
+  epoch   4  train 0.015117  val 0.004678  102s  *
