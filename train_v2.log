@@ -1,0 +1,54 @@
+train 2548 samples, val 1072, regimes ['als_national', 'als_hd', 'tls1']
+visible fraction: min 0.0008 median 0.138 max 0.985
+parameters 663,875, output 1024 kept + 1024 predicted
+  epoch   0  train 0.11012  val 0.003753  cd 0.01090 add 0.04373 shape 0.1547  54s  *
+  epoch   1  train 0.06848  val 0.004499  cd 0.00537 add 0.01997 shape 0.1063  54s
+  epoch   2  train 0.05987  val 0.003220  cd 0.00437 add 0.01534 shape 0.0957  59s  *
+  epoch   3  train 0.05516  val 0.003126  cd 0.00395 add 0.01292 shape 0.0895  50s  *
+  epoch   4  train 0.05284  val 0.003126  cd 0.00388 add 0.01174 shape 0.0862  50s  *
+  epoch   5  train 0.05010  val 0.003336  cd 0.00374 add 0.01083 shape 0.0819  51s
+  epoch   6  train 0.04675  val 0.002997  cd 0.00359 add 0.01005 shape 0.0763  53s  *
+  epoch   7  train 0.04655  val 0.003380  cd 0.00343 add 0.00928 shape 0.0770  50s
+  epoch   8  train 0.04360  val 0.003126  cd 0.00333 add 0.00875 shape 0.0718  51s
+  epoch   9  train 0.04364  val 0.002772  cd 0.00330 add 0.00875 shape 0.0719  51s  *
+  epoch  10  train 0.04495  val 0.002647  cd 0.00339 add 0.00887 shape 0.0743  49s  *
+  epoch  11  train 0.04143  val 0.002995  cd 0.00302 add 0.00776 shape 0.0691  49s
+  epoch  12  train 0.04125  val 0.002647  cd 0.00297 add 0.00755 shape 0.0690  49s
+  epoch  13  train 0.03831  val 0.002399  cd 0.00285 add 0.00721 shape 0.0637  52s  *
+  epoch  14  train 0.03804  val 0.002720  cd 0.00278 add 0.00692 shape 0.0636  50s
+  epoch  15  train 0.03797  val 0.002315  cd 0.00277 add 0.00690 shape 0.0635  49s  *
+  epoch  16  train 0.03799  val 0.002348  cd 0.00278 add 0.00709 shape 0.0633  49s
+  epoch  17  train 0.03581  val 0.002490  cd 0.00268 add 0.00655 shape 0.0597  49s
+  epoch  18  train 0.03580  val 0.002594  cd 0.00249 add 0.00609 shape 0.0605  49s
+  epoch  19  train 0.03523  val 0.002334  cd 0.00259 add 0.00639 shape 0.0589  51s
+  epoch  20  train 0.03351  val 0.002209  cd 0.00247 add 0.00596 shape 0.0561  52s  *
+  epoch  21  train 0.03379  val 0.002350  cd 0.00240 add 0.00586 shape 0.0569  53s
+  epoch  22  train 0.03255  val 0.002222  cd 0.00233 add 0.00568 shape 0.0548  53s
+  epoch  23  train 0.03262  val 0.002163  cd 0.00230 add 0.00565 shape 0.0550  55s  *
+  epoch  24  train 0.03088  val 0.002048  cd 0.00219 add 0.00535 shape 0.0520  60s  *
+  epoch  25  train 0.03093  val 0.002227  cd 0.00226 add 0.00550 shape 0.0518  60s
+  epoch  26  train 0.02974  val 0.002164  cd 0.00215 add 0.00521 shape 0.0500  67s
+  epoch  27  train 0.02878  val 0.002163  cd 0.00210 add 0.00510 shape 0.0483  71s
+  epoch  28  train 0.02864  val 0.002189  cd 0.00215 add 0.00510 shape 0.0479  62s
+  epoch  29  train 0.02748  val 0.001969  cd 0.00202 add 0.00489 shape 0.0460  74s  *
+  epoch  30  train 0.02688  val 0.002094  cd 0.00194 add 0.00474 shape 0.0451  68s
+  epoch  31  train 0.02703  val 0.002017  cd 0.00200 add 0.00482 shape 0.0452  73s
+  epoch  32  train 0.02628  val 0.002049  cd 0.00202 add 0.00482 shape 0.0437  74s
+  epoch  33  train 0.02526  val 0.001983  cd 0.00195 add 0.00464 shape 0.0420  70s
+  epoch  34  train 0.02458  val 0.002035  cd 0.00195 add 0.00465 shape 0.0406  61s
+  epoch  35  train 0.02449  val 0.002062  cd 0.00195 add 0.00459 shape 0.0405  71s
+  epoch  36  train 0.02383  val 0.001952  cd 0.00191 add 0.00452 shape 0.0393  75s  *
+  epoch  37  train 0.02361  val 0.001915  cd 0.00188 add 0.00447 shape 0.0390  75s  *
+  epoch  38  train 0.02262  val 0.002014  cd 0.00186 add 0.00442 shape 0.0371  71s
+  epoch  39  train 0.02263  val 0.001977  cd 0.00185 add 0.00437 shape 0.0372  69s
+  epoch  40  train 0.02229  val 0.001967  cd 0.00187 add 0.00444 shape 0.0364  66s
+  epoch  41  train 0.02174  val 0.001881  cd 0.00184 add 0.00430 shape 0.0355  62s  *
+  epoch  42  train 0.02125  val 0.001918  cd 0.00180 add 0.00421 shape 0.0347  70s
+  epoch  43  train 0.02152  val 0.001915  cd 0.00185 add 0.00437 shape 0.0350  63s
+  epoch  44  train 0.02098  val 0.001928  cd 0.00181 add 0.00426 shape 0.0341  67s
+  epoch  45  train 0.02070  val 0.001903  cd 0.00182 add 0.00427 shape 0.0335  65s
+  epoch  46  train 0.02080  val 0.001915  cd 0.00183 add 0.00429 shape 0.0337  66s
+  epoch  47  train 0.02046  val 0.001912  cd 0.00178 add 0.00418 shape 0.0332  65s
+  epoch  48  train 0.02068  val 0.001915  cd 0.00181 add 0.00425 shape 0.0335  60s
+  epoch  49  train 0.02088  val 0.001919  cd 0.00181 add 0.00424 shape 0.0339  53s
+best val 0.001881 at epoch 41, 49.5 min

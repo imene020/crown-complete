@@ -134,6 +134,32 @@ def fig_bias(summary, out, method="identity"):
 
 # ------------------------------------------------------------- 3. rank disagreement
 
+def build_ranking(summary):
+    """Derive the by-criterion orderings from a summary that has no ranking block."""
+    from evaluate import kendall_tau
+    out = {}
+    for reg, d in summary["summary"].items():
+        present = sorted(d)
+        if len(present) < 3:
+            continue
+        cd = [d[n]["cd_l1"] for n in present]
+        blk = {"methods": present,
+               "by_cd_l1": [present[j] for j in np.argsort(cd)]}
+        for k in ["height", "crown_area", "crown_volume_hull", "crown_base",
+                  "crown_volume_voxel", "gap_fraction"]:
+            key = k + "_mae"
+            if key not in d[present[0]]:
+                continue
+            vals = [d[n][key] for n in present]
+            blk[f"tau_cd_vs_{k}"] = kendall_tau(cd, vals)
+            blk[f"by_{k}"] = [present[j] for j in np.argsort(vals)]
+        vals = [d[n]["profile_emd"] for n in present]
+        blk["tau_cd_vs_profile_emd"] = kendall_tau(cd, vals)
+        blk["by_profile_emd"] = [present[j] for j in np.argsort(vals)]
+        out[reg] = blk
+    return out
+
+
 def fig_ranking(summary, out, structural="crown_volume_hull"):
     """A slopegraph: order by Chamfer on the left, by structural error on the right.
 
@@ -179,8 +205,8 @@ def fig_ranking(summary, out, structural="crown_volume_hull"):
         ax.tick_params(length=0)
         ax.set_facecolor("white")
     axes[0].set_ylabel("better  →  worse", fontsize=9, color=INK2)
-    fig.suptitle("Both criteria put doing nothing first; they disagree about the order "
-                 "below it, most in the sparsest survey",
+    fig.suptitle("In the sparsest survey the two criteria pick different winners: "
+                 "Chamfer says do nothing, crown volume says the network",
                  fontsize=12, color=INK, y=1.00)
     fig.tight_layout()
     fig.savefig(out, dpi=170, bbox_inches="tight", facecolor="white")
@@ -350,20 +376,35 @@ def main():
     os.makedirs(args.results, exist_ok=True)
     r = args.results
 
+    # prefer the second-design results when they exist: they carry the working network
     summary = None
-    sp = os.path.join(r, "summary.json")
-    if os.path.exists(sp):
-        with open(sp) as f:
-            summary = json.load(f)
+    for name in ("summary_v2.json", "summary.json"):
+        sp = os.path.join(r, name)
+        if os.path.exists(sp):
+            with open(sp) as f:
+                summary = json.load(f)
+            if "ranking" not in summary:
+                summary["ranking"] = build_ranking(summary)
+            print(f"using {name}")
+            break
+    bias_summary = summary
+    bp = os.path.join(r, "summary.json")
+    if os.path.exists(bp):
+        with open(bp) as f:
+            bs = json.load(f)
+        if "budget_bias" in bs:
+            bias_summary = bs
 
     made = []
     if fig_occlusion(args.data, os.path.join(r, "occlusion.png")):
         made.append("occlusion.png")
-    if fig_training(os.path.join(r, "model", "history.json"),
-                    os.path.join(r, "training.png")):
+    hist = os.path.join(r, "model_v2", "history.json")
+    if not os.path.exists(hist):
+        hist = os.path.join(r, "model", "history.json")
+    if fig_training(hist, os.path.join(r, "training.png")):
         made.append("training.png")
     if summary:
-        if fig_bias(summary, os.path.join(r, "bias.png")):
+        if fig_bias(bias_summary, os.path.join(r, "bias.png")):
             made.append("bias.png")
         if fig_ranking(summary, os.path.join(r, "ranking.png")):
             made.append("ranking.png")

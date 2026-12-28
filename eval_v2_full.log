@@ -1,0 +1,118 @@
+network from epoch 41, val 0.001881
+[als_national] 358 samples
+  50/358
+  100/358
+  150/358
+  200/358
+  250/358
+  300/358
+  350/358
+[als_hd] 360 samples
+  50/360
+  100/360
+  150/360
+  200/360
+  250/360
+  300/360
+  350/360
+[tls1] 360 samples
+  50/360
+  100/360
+  150/360
+  200/360
+  250/360
+  300/360
+  350/360
+[tls2] 360 samples
+  50/360
+  100/360
+  150/360
+  200/360
+  250/360
+  300/360
+  350/360
+[tls4] 360 samples
+  50/360
+  100/360
+  150/360
+  200/360
+  250/360
+  300/360
+  350/360
+
+=== als_national ===
+  method        CD L1 (m)   vol MAE  vol bias  area MAE  height MAE
+  network_v2       0.2027     0.235    -0.045     0.130       0.040 <--
+  identity         0.1701     0.352    -0.312     0.234       0.051
+  hull_fill        0.3423     0.353    -0.305     0.271       0.210
+  retrieval        0.4062     0.428    -0.170     0.318       0.078
+  voxel_close      0.2282     0.484    -0.466     0.386       0.173
+  mirror           0.6616     1.231    +1.163     0.846       0.053
+  rotational       0.7717     4.058    +4.047     2.469       0.053
+  network_v2 against doing nothing, paired:
+    Chamfer        +0.0327 [+0.0286,+0.0370] wins 19%  worse
+    crown volume   -0.1168 [-0.1424,-0.0864] wins 80%  BETTER
+    crown area     -0.1038 [-0.1179,-0.0882] wins 82%  BETTER
+    height         -0.0110 [-0.0171,-0.0042] wins 53%  BETTER
+
+=== als_hd ===
+  method        CD L1 (m)   vol MAE  vol bias  area MAE  height MAE
+  identity         0.0788     0.062    -0.015     0.031       0.023
+  network_v2       0.1588     0.196    +0.087     0.096       0.033 <--
+  voxel_close      0.1272     0.210    -0.191     0.154       0.195
+  hull_fill        0.3538     0.218    -0.031     0.089       0.162
+  retrieval        0.4014     0.447    -0.052     0.314       0.076
+  mirror           0.5936     1.859    +1.835     1.166       0.024
+  rotational       0.7241     5.210    +5.204     2.913       0.027
+  network_v2 against doing nothing, paired:
+    Chamfer        +0.0800 [+0.0773,+0.0829] wins 0%  worse
+    crown volume   +0.1339 [+0.0943,+0.1828] wins 21%  worse
+    crown area     +0.0655 [+0.0508,+0.0804] wins 22%  worse
+    height         +0.0102 [+0.0049,+0.0152] wins 35%  worse
+
+=== tls1 ===
+  method        CD L1 (m)   vol MAE  vol bias  area MAE  height MAE
+  identity         0.0778     0.046    -0.004     0.023       0.016
+  voxel_close      0.1263     0.202    -0.170     0.152       0.167
+  network_v2       0.1579     0.223    +0.131     0.113       0.028 <--
+  hull_fill        0.3543     0.229    -0.041     0.090       0.159
+  retrieval        0.4010     0.462    -0.029     0.325       0.077
+  mirror           0.6047     1.977    +1.973     1.227       0.018
+  rotational       0.7342     5.435    +5.435     3.021       0.017
+  network_v2 against doing nothing, paired:
+    Chamfer        +0.0800 [+0.0776,+0.0827] wins 0%  worse
+    crown volume   +0.1771 [+0.1361,+0.2265] wins 15%  worse
+    crown area     +0.0895 [+0.0727,+0.1087] wins 17%  worse
+    height         +0.0128 [+0.0098,+0.0159] wins 32%  worse
+
+=== tls2 ===
+  method        CD L1 (m)   vol MAE  vol bias  area MAE  height MAE
+  identity         0.0765     0.042    +0.007     0.022       0.013
+  voxel_close      0.1251     0.205    -0.157     0.147       0.178
+  network_v2       0.1570     0.209    +0.106     0.102       0.031 <--
+  hull_fill        0.3541     0.227    -0.020     0.082       0.158
+  retrieval        0.4002     0.466    -0.035     0.326       0.073
+  mirror           0.6011     1.948    +1.939     1.206       0.014
+  rotational       0.7290     5.363    +5.360     2.966       0.016
+  network_v2 against doing nothing, paired:
+    Chamfer        +0.0806 [+0.0780,+0.0834] wins 0%  worse
+    crown volume   +0.1673 [+0.1269,+0.2166] wins 14%  worse
+    crown area     +0.0804 [+0.0646,+0.0989] wins 21%  worse
+    height         +0.0177 [+0.0142,+0.0215] wins 29%  worse
+
+=== tls4 ===
+  method        CD L1 (m)   vol MAE  vol bias  area MAE  height MAE
+  identity         0.0762     0.052    -0.005     0.028       0.014
+  voxel_close      0.1252     0.197    -0.174     0.146       0.176
+  network_v2       0.1569     0.208    +0.106     0.103       0.033 <--
+  hull_fill        0.3554     0.223    -0.028     0.084       0.160
+  retrieval        0.3997     0.454    -0.042     0.316       0.079
+  mirror           0.5953     1.927    +1.915     1.195       0.015
+  rotational       0.7251     5.342    +5.341     2.962       0.016
+  network_v2 against doing nothing, paired:
+    Chamfer        +0.0807 [+0.0780,+0.0836] wins 0%  worse
+    crown volume   +0.1558 [+0.1144,+0.2067] wins 19%  worse
+    crown area     +0.0755 [+0.0593,+0.0944] wins 21%  worse
+    height         +0.0193 [+0.0147,+0.0250] wins 24%  worse
+
+wrote results/summary_v2.json
