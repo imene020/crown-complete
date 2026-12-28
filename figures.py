@@ -190,7 +190,7 @@ def fig_ranking(summary, out, structural="crown_volume_hull"):
 
 # --------------------------------------------------------------- 4. method scores
 
-def fig_methods(summary, out, regimes=("tls1", "als_hd")):
+def fig_methods(summary, out, regimes=("als_national", "tls1")):
     regimes = [r for r in regimes if r in summary["summary"]]
     if not regimes:
         return False
@@ -198,6 +198,15 @@ def fig_methods(summary, out, regimes=("tls1", "als_hd")):
               ("crown_volume_hull_mae", "crown volume error (relative)")]
     fig, axes = plt.subplots(len(regimes), 2, figsize=(11, 3.4 * len(regimes)),
                              squeeze=False)
+    # decide the scale once per column, so the rows can be compared against each other
+    col_log, col_range = {}, {}
+    for j, (key, _) in enumerate(panels):
+        vals = [summary["summary"][r][n][key] for r in regimes
+                for n in summary["summary"][r]]
+        finite = [v for v in vals if np.isfinite(v) and v > 0]
+        col_log[j] = bool(finite) and max(finite) / min(finite) > 20
+        col_range[j] = (min(finite) if finite else 1e-3, max(finite) if finite else 1.0)
+
     for i, reg in enumerate(regimes):
         names = sorted(summary["summary"][reg],
                        key=lambda n: summary["summary"][reg][n]["cd_l1"])
@@ -205,16 +214,26 @@ def fig_methods(summary, out, regimes=("tls1", "als_hd")):
             ax = axes[i][j]
             vals = [summary["summary"][reg][n][key] for n in names]
             colors = [SERIES[k % len(SERIES)] for k in range(len(names))]
-            bars = ax.bar(np.arange(len(names)), vals, width=0.68, color=colors, zorder=3)
-            top = max(v for v in vals if np.isfinite(v)) or 1.0
+            # the volume errors span two orders of magnitude, so a linear axis lets the
+            # worst method flatten every difference that matters
+            log = col_log[j]
+            lo_all, hi_all = col_range[j]
+            floor = lo_all / 3.0 if log else 0.0
+            bars = ax.bar(np.arange(len(names)), vals, width=0.68, color=colors,
+                          zorder=3, bottom=floor if log else 0.0)
             for b, v in zip(bars, vals):
-                ax.annotate(f"{v:.3f}", (b.get_x() + b.get_width() / 2, v),
+                ax.annotate(f"{v:.3f}", (b.get_x() + b.get_width() / 2, max(v, floor)),
                             xytext=(0, 3), textcoords="offset points", ha="center",
                             fontsize=8, color=INK)
             ax.set_xticks(np.arange(len(names)))
             ax.set_xticklabels(names, rotation=30, ha="right", fontsize=9, color=INK)
-            ax.set_ylim(0, top * 1.18)
-            ax.set_ylabel(label, fontsize=9, color=INK)
+            if log:
+                ax.set_yscale("log")
+                ax.set_ylim(floor, hi_all * 3.0)
+                ax.set_ylabel(label + ", log scale", fontsize=9, color=INK)
+            else:
+                ax.set_ylim(0, hi_all * 1.18)
+                ax.set_ylabel(label, fontsize=9, color=INK)
             ax.set_title(f"{REGIME_LABEL[reg].replace(chr(10), ' ')}", fontsize=10,
                          color=INK2, pad=8)
             style(ax)

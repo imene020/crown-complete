@@ -260,10 +260,19 @@ costs more than the occlusion did.
 
 ![Rank agreement](results/ranking.png)
 
+![Every method, scored both ways](results/methods.png)
+
 `identity` has the lowest Chamfer distance in all five regimes, and that is structural
 rather than lucky: it returns only real points, so no method that adds anything can
 beat it. **Chamfer distance cannot reward a correct completion, only penalise an
 incorrect one.** Used as a selection criterion it drives you toward conservatism.
+
+The two panels of the top row are the clearest statement of the problem. In the sparse
+airborne regime Chamfer distance separates the methods confidently, from 0.170 m to
+0.772 m, while crown-volume error for the first five of them is essentially flat:
+0.352, 0.484, 0.395, 0.353, 0.428. The metric is discriminating sharply between methods
+that are, for the purpose anyone cares about, equally wrong. On the ground, where most
+of the tree was recorded, the two orderings track each other closely.
 
 Both criteria nevertheless put doing nothing first everywhere, so the honest claim is
 about the order below the top, and about how much the two criteria track each other:
